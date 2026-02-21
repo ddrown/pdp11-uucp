@@ -24,16 +24,24 @@ def copyloop(port1, port2_in, port2_out):
     readable, _, _ = select.select(sockets, [], [])
     for s in readable:
       try:
-        data = s.recv(1024)
+        if s is port1:
+          data = s.recv(1024)
+        else:
+          data = s.read(1024)
+
         if not data:
           logging.info(f"eof on port {s}")
           raise ConnectionError
+
         if s is port1:
-          port2_in.sendall(data)
+          port2_in.write(data)
         else:
           port1.sendall(data)
       except Exception as e:
-        logging.info("got exception", exc_info=e)
+        if isinstance(e, ConnectionError):
+          logging.info("Connection closed, exiting")
+        else:
+          logging.error("Error during copy", exc_info=e)
         port1.close()
         port2_in.close()
         port2_out.close()
