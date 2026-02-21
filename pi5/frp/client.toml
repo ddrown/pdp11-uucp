@@ -1,0 +1,16 @@
+serverAddr = "cloudserver.example.com"
+serverPort = 1234
+log.level = "info"
+auth.method = "token"
+auth.token = "somepassword"
+transport.tls.enable = true
+transport.tls.certFile = "client.crt"
+transport.tls.keyFile = "client.key"
+transport.tls.trustedCaFile = "ca.crt"
+
+[[proxies]]
+name = "postfix-forward"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 25
+remotePort = 7025

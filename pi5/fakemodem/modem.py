@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+
+# Inspired by https://github.com/DoctorWkt/4bsd-uucp/blob/4.3BSD/tcpdial.pl
+# Connects to the emulated serial port and waits for ATDT commands
+# When it gets one, it spawns a uucico process and connects the two together.
+
+import socket
+import select
+import sys
+import argparse
+import logging
+import re
+import subprocess
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s: %(message)s')
+
+def usage():
+  print(f"Usage: {sys.argv[0]} [-d] -p port")
+  sys.exit(1)
+
+def copyloop(port1, port2_in, port2_out):
+  sockets = [port1, port2_out]
+  while True:
+    readable, _, _ = select.select(sockets, [], [])
+    for s in readable:
+      try:
+        data = s.recv(1024)
+        if not data:
+          logging.info(f"eof on port {s}")
+          raise ConnectionError
+        if s is port1:
+          port2_in.sendall(data)
+        else:
+          port1.sendall(data)
+      except Exception as e:
+        logging.info("got exception", exc_info=e)
+        port1.close()
+        port2_in.close()
+        port2_out.close()
+        return
+
+def get_dial_command(port, debug=False):
+  data = b""
+  logging.info("Waiting to get dial command from local SimH")
+  while True:
+    try:
+      newdata = port.recv(1024)
+      if not newdata:
+        logging.info("Lost local connection waiting for dial command")
+        port.close()
+        return False
+      data += newdata
+      if debug:
+        sys.stderr.write(newdata.decode(errors='replace'))
+        sys.stderr.flush()
+      # Look for ATDT command
+      if b'ATDT' in data or b'ATD' in data:
+        m = re.search(br'ATD[A-Z](.+?)\r', data)
+        if m:
+          desirednum = m.group(1).decode(errors='replace')
+          logging.info(f"Trying to dial {desirednum}")
+          return True
+      # Accept other AT commands, toss this data out
+      if b'AT' in data and b'\r' in data:
+        port.sendall(b'OK\r\n')
+        data = b""
+    except Exception:
+      port.close()
+      return False
+
+def handle_dial_request(conn, debug=False):
+    if not get_dial_command(conn, debug):
+        return
+    # spawn uucico process
+    with subprocess.Popen(["/usr/sbin/uucico", "-r0", "-l", "-D"], stdout=subprocess.PIPE, stdin=subprocess.PIPE, stderr=sys.stdout, bufsize=0) as uucico:
+        conn.sendall(b'CONNECT\r\n')
+        logging.info("Spawning uucico process")
+        copyloop(conn, uucico.stdin, uucico.stdout)
+    sys.exit(0)
+
+def main():
+    parser = argparse.ArgumentParser(description=f"{sys.argv[0]} - Hayes modem emulator for UUCP")
+    parser.add_argument('-d', action='store_true', help='Enable debug output')
+    parser.add_argument('-p', type=int, required=True, help='Local port that SimH is listening on')
+    args = parser.parse_args()
+    debug = args.d
+    port = args.p
+    if not port:
+        usage()
+    # Connect to SimH port
+    conn = socket.create_connection(("localhost", port))
+    handle_dial_request(conn, debug)
+
+if __name__ == "__main__":
+  main()

@@ -1,0 +1,14 @@
+# this goes in ~/.config/systemd/user/frpc.service
+[Unit]
+Description=Fast Reverse Proxy Client
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/pi/frp
+ExecStart=/home/pi/bin/frpc_linux_arm64 -c client.toml
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+
