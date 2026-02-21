@@ -13,6 +13,7 @@ import re
 import subprocess
 import pwd
 import os
+import time
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s: %(message)s')
 
@@ -91,7 +92,12 @@ def handle_dial_request(conn, debug=False):
         conn.sendall(b'CONNECT\r\n')
         logging.info("Spawning uucico process")
         copyloop(conn, uucico.stdin, uucico.stdout)
-    sys.exit(0)
+
+def serial_loop(port, debug):
+    while True:
+        conn = socket.create_connection(("localhost", port))
+        handle_dial_request(conn, debug)
+        time.sleep(1)
 
 def main():
     parser = argparse.ArgumentParser(description=f"{sys.argv[0]} - Hayes modem emulator for UUCP")
@@ -117,9 +123,7 @@ def main():
         logging.error("Failed to change user to uucp", exc_info=e)
         sys.exit(1)
 
-    # Connect to SimH port
-    conn = socket.create_connection(("localhost", port))
-    handle_dial_request(conn, debug)
+    serial_loop(port, debug)
 
 if __name__ == "__main__":
   main()
