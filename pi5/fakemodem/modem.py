@@ -11,6 +11,8 @@ import argparse
 import logging
 import re
 import subprocess
+import pwd
+import os
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s: %(message)s')
 
@@ -76,7 +78,8 @@ def get_dial_command(port, debug=False):
       if b'AT' in data and b'\r' in data:
         port.sendall(b'OK\r\n')
         data = b""
-    except Exception:
+    except Exception as e:
+      logging.error("Error while waiting for dial command", exc_info=e)
       port.close()
       return False
 
@@ -99,6 +102,21 @@ def main():
     port = args.p
     if not port:
         usage()
+
+    uucp_user = pwd.getpwnam("uucp")
+
+    if os.getuid() != 0 and os.getuid() != uucp_user.pw_uid:
+        logging.error("This program must be run as the root or uucp user")
+        sys.exit(1)
+
+    # Change user to uucp
+    try:
+        os.setgid(uucp_user.pw_gid)
+        os.setuid(uucp_user.pw_uid)
+    except Exception as e:
+        logging.error("Failed to change user to uucp", exc_info=e)
+        sys.exit(1)
+
     # Connect to SimH port
     conn = socket.create_connection(("localhost", port))
     handle_dial_request(conn, debug)
