@@ -57,6 +57,10 @@ def get_dial_command(port, debug=False):
         logging.info("Lost local connection waiting for dial command")
         port.close()
         return False
+
+      # Drop any high bits to get plain ASCII
+      newdata = bytes([b & 0x7F for b in newdata])
+
       data += newdata
       if debug:
         sys.stderr.write(newdata.decode(errors='replace'))
