@@ -21,3 +21,7 @@ rewrite: ruleset  5   input: "root"
 rewrite: ruleset  5 returns: "root"
 rewrite: ruleset 13 returns: "root" "<" "@" "uucp" "." "example" "." "com" ">"
 ```
+
+The logfiles for sendmail are in `/usr/spool/mqueue/syslog`
+
+In case you need to recreate pdp11.mc: I started with the file uucpproto.mc and customized it. I also needed to customize the uucpm.m4 file.

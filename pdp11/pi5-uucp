@@ -1,0 +1,3 @@
+#!/bin/sh
+
+uucico -x4 -r1 -spi5
