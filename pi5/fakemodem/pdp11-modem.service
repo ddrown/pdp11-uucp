@@ -1,0 +1,13 @@
+[Unit]
+Description=Emulated PDP11 modem
+After=network.target
+
+[Service]
+Type=simple
+User=uucp
+WorkingDirectory=/usr/local
+ExecStart=/usr/local/bin/pdp11-modem.py -p 1108
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
