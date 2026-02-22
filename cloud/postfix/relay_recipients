@@ -1,0 +1,3 @@
+# List of email addresses that we will accept, one per line
+# Rebuild the database file after changing: sudo postmap /etc/postfix/relay_recipients
+user@uucp.example.com     OK

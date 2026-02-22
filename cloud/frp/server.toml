@@ -1,0 +1,20 @@
+# ports
+bindPort = 1234
+allowPorts = [ { single = 7025 } ]
+
+webServer.port = 7500
+webServer.user = "admin"
+webServer.password = "adminpasswordchangeme"
+
+# token auth
+auth.method = "token"
+auth.token = "somepassword"
+
+# TLS
+transport.tls.force = true
+transport.tls.certFile = "server.crt"
+transport.tls.keyFile = "server.key"
+transport.tls.trustedCaFile = "ca.crt"
+
+# logging
+log.level = "info"

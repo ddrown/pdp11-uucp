@@ -1,0 +1,16 @@
+[Unit]
+Description=Fast Reverse Proxy
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=frp
+Restart=on-failure
+TimeoutStopSec=70
+ExecStart=/frps -c server.toml
+Type=simple
+WorkingDirectory=/frp
+RootDirectory=/home/frp
+
+[Install]
+WantedBy=multi-user.target default.target

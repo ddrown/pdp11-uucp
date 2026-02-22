@@ -1,0 +1,5 @@
+# changes to add to main.cf:
+
+transport_maps = hash:/etc/postfix/transport
+relay_domains = uucp.example.com
+relay_recipient_maps = hash:/etc/postfix/relay_recipients

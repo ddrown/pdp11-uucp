@@ -1,0 +1,2 @@
+# Rebuild this after changing: sudo postmap /etc/postfix/transport
+uucp.example.com  smtp:localhost:7025
