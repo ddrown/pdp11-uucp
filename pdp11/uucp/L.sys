@@ -1,0 +1,4 @@
+#test Any TCP uucp test.your.domain login: dummy assword: yahoo!
+#test Polled TCP uucp test.your.domain
+# System  Times  Caller  Class  Device/Phone_Number  [Expect  Send]....
+pi5 Any ACU 9600 5551212 login: pdp11 assword: uucppasswordhere

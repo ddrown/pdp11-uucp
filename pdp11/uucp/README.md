@@ -1,0 +1,1 @@
+These files go into /etc/uucp/
